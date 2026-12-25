@@ -119,28 +119,35 @@ function wireFaq(root) {
 const org = (s) => [s.role, s.org].filter(isSet).map(esc).join(', ');
 const speakerCard = (s) => `<div class="who-pic${s.full ? ' full' : ''}"><img loading="lazy" draggable="false" src="${esc(s.photo)}" alt=""></div><div class="who-txt"><b>${esc(s.name)}</b><span>${org(s)}</span></div>`;
 
-/* Coverflow: cards on a 3D arc. Moves on its own; drag, swipe, select a side card or use the arrow keys. */
+/* Endless speaker gallery: portraits side by side on the inside of a curved wall that never ends.
+   It glides on its own and a little faster while the page scrolls; drag, swipe or use the arrow keys to move it; select a portrait to centre it. */
 const flow = () => `<div class="flow" role="group" aria-roledescription="carousel" aria-label="Past speakers" tabindex="0"><div class="flow-track">${D.PAST_SPEAKERS.map((s) => `<article class="flow-card">${speakerCard(s)}</article>`).join('')}</div></div>`;
 function wireFlow(root) {
-  const box = $('.flow', root), cards = $$('.flow-card', box), n = cards.length; let at = 0, goal = 0, drag = null, moved = 0, raf = 0, seen = false, auto = performance.now() + 3500;
-  const wrap = (v) => ((v % n) + n) % n;
-  const draw = () => {
-    const gap = Math.min(250, box.clientWidth * 0.52);
-    cards.forEach((c, i) => {
-      let o = wrap(i - at + n / 2) - n / 2; const a = Math.abs(o), sgn = Math.sign(o), near = Math.min(a, 1);
-      c.style.transform = `translate(-50%,-50%) translateX(${sgn * (near * gap * 0.9 + Math.max(0, a - 1) * gap * 0.56)}px) translateZ(${-near * 170 - Math.max(0, a - 1) * 90}px) rotateY(${-sgn * near * 48}deg)`;
-      c.style.opacity = Math.max(0, Math.min(1, 4.2 - a)); c.style.zIndex = 100 - Math.round(a * 10); c.style.setProperty('--dark', Math.min(0.72, a * 0.3)); c.style.pointerEvents = a > 3.5 ? 'none' : '';
-    });
+  const box = $('.flow', root), cards = $$('.flow-card', box), n = cards.length;
+  let at = 0, goal = null, vel = 0, drag = null, moved = 0, raf = 0, last = 0, seen = false, hover = false, rest = 0, sy = scrollY, W = 0, step = 0, radius = 0, turn = 0;
+  const wrap = (v) => ((v % n) + n) % n, off = (i) => wrap(i - at + n / 2) - n / 2;      // off: places from the centre, negative to the left
+  const size = () => { W = box.clientWidth; const small = W < 700; step = cards[0].offsetWidth + (small ? 14 : 22); radius = small ? 640 : Math.max(1150, W * 0.86); turn = step / radius; draw(); };
+  const draw = () => cards.forEach((c, i) => {
+    const o = off(i), t = o * turn, show = Math.abs(t) < 1.05 && Math.abs(o) < n / 2 - 0.5; c.style.visibility = show ? 'visible' : 'hidden'; if (!show) return;
+    c.style.transform = `translate(-50%,-50%) translate3d(${Math.sin(t) * radius}px,0,${(1 - Math.cos(t)) * radius}px) rotateY(${-t}rad)`;
+  });
+  const tick = (t) => {
+    raf = 0; const dt = Math.min((t - last) / 1000, 0.05); last = t;
+    if (goal !== null) { at += (goal - at) * (reduce ? 1 : 1 - Math.exp(-dt * 5)); if (Math.abs(goal - at) < 0.003) { at = goal; goal = null; rest = t + 2500; } }
+    else if (drag === null && !reduce) { at += (vel + (t < rest || hover ? 0 : 0.3)) * dt; vel *= Math.exp(-dt * 2.6); }
+    draw(); if (seen) raf = requestAnimationFrame(tick);
   };
-  const tick = (t) => { raf = 0; if (!reduce && drag === null && t > auto) { goal = Math.round(goal) + 1; auto = t + 3200; } at += (goal - at) * (reduce ? 1 : 0.09); draw(); if (seen) raf = requestAnimationFrame(tick); };
-  const go = (d) => { goal = Math.round(goal) + d; auto = performance.now() + 9000; };
-  box.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
-  box.addEventListener('pointerdown', (e) => { drag = e.clientX; moved = 0; });
-  const move = (e) => { if (drag === null) return; const dx = e.clientX - drag; drag = e.clientX; moved += Math.abs(dx); goal -= dx / 190; at -= dx / 190; }, up = () => { if (drag === null) return; drag = null; goal = Math.round(goal); auto = performance.now() + 9000; };
-  addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
-  cards.forEach((c, i) => c.addEventListener('click', () => { if (moved < 6) { let o = wrap(i - goal + n / 2) - n / 2; go(Math.round(o)); } }));
-  const io = new IntersectionObserver((es) => { const e = es[es.length - 1]; seen = e.isIntersecting; if (seen && !raf) raf = requestAnimationFrame(tick); }); io.observe(box); draw();
-  return () => { seen = false; cancelAnimationFrame(raf); io.disconnect(); removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); };
+  const go = (d) => { goal = Math.round(goal ?? at) + d; vel = 0; };
+  const scrolled = () => { const d = Math.abs(scrollY - sy); sy = scrollY; if (seen && goal === null && !hover) vel = Math.min(1.6, vel + d * 0.0025); };
+  box.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); go(d); } });
+  box.addEventListener('pointerdown', (e) => { drag = e.clientX; moved = 0; goal = null; vel = 0; });
+  box.addEventListener('pointerover', (e) => { hover = e.pointerType === 'mouse' && !!e.target.closest('.flow-card'); }); box.addEventListener('pointerleave', () => { hover = false; });
+  const move = (e) => { if (drag === null) return; const d = drag - e.clientX; drag = e.clientX; moved += Math.abs(d); at += d / step; vel = Math.max(-5, Math.min(5, d / 9)); }, up = () => { drag = null; };
+  addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up); addEventListener('scroll', scrolled, { passive: true });
+  cards.forEach((c, i) => c.addEventListener('click', () => { if (moved < 6) { goal = at + off(i); vel = 0; } }));
+  const ro = new ResizeObserver(size); ro.observe(box); size();
+  const io = new IntersectionObserver((es) => { seen = es[es.length - 1].isIntersecting; if (seen && !raf) { last = performance.now(); sy = scrollY; raf = requestAnimationFrame(tick); } }); io.observe(box);
+  return () => { seen = false; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); removeEventListener('scroll', scrolled); };
 }
 
 const compArt = (c) => (c.logo ? `<img class="comp-logo" src="${c.logo}" alt="">` : emblem(c.icon));
