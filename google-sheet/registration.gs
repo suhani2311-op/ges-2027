@@ -4,9 +4,9 @@
 const TABS = {
   reg_ges: {
     name: 'Registrations',
-    headers: ['Timestamp', 'Registration ID', 'Name', 'Email', 'Phone', 'Organisation', 'Designation or year', 'City', 'Country', 'Participation type', 'Session interests', 'Heard about GES via'],
-    fields: ['id', 'name', 'email', 'phone', 'org', 'designation', 'city', 'country', 'participation', 'interests', 'heard'],
-    required: ['id', 'name', 'email', 'phone', 'org', 'country', 'participation']
+    headers: ['Timestamp', 'Registration ID', 'Name', 'Email', 'Phone', 'Organisation', 'City', 'Participant type', 'Session interests', 'Heard about GES via'],
+    fields: ['id', 'name', 'email', 'phone', 'org', 'city', 'participation', 'interests', 'heard'],
+    required: ['id', 'name', 'email', 'phone', 'org', 'participation']
   },
   applications: {
     name: 'Applications',
@@ -51,7 +51,7 @@ function getTab(tab) {
     const reusable = tab.name === 'Registrations' && first.getLastRow() <= 1 && ['', 'Timestamp'].includes(String(first.getRange('A1').getValue()));
     sheet = reusable ? first.setName(tab.name) : book.insertSheet(tab.name);
   }
-  if (sheet.getLastRow() === 0) sheet.appendRow(tab.headers);
+  if (sheet.getLastRow() <= 1) { sheet.clear(); sheet.appendRow(tab.headers); }   // also replaces an older header row while the tab is still empty
   sheet.setFrozenRows(1);
   sheet.getRange(1, 1, 1, tab.headers.length).setFontWeight('bold');
   return sheet;

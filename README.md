@@ -8,7 +8,7 @@ Built with Vite, plain JavaScript and Three.js. Pages: Home, About, Speakers, Ev
     npm run build
 
 ## Edit content
-Everything lives in `src/data.js`: dates, deadlines, speakers, events, schedule, competitions, sponsors, FAQs, photo captions, contacts.
+Everything lives in `src/data.js`: dates, deadlines, speakers, events, competitions, sponsors, FAQs, photo captions, contacts.
 Anything in [square brackets] is a placeholder and appears on the site as "To be announced". Images taken from the GES brochure are in `public/img/`.
 Add confirmed 2027 speakers to `SPEAKERS_2027`.
 
@@ -18,9 +18,9 @@ Until `SHEET_URL` is set in `src/data.js`, the forms run in test mode and entrie
 
 ## Where things are
 - `src/data.js`: all content
-- `src/scene.js`: the red tunnel behind every page (Three.js)
+- `src/scene.js`: the red tunnel behind every page and the globe on the first screen (Three.js); `src/globe-data.js` holds its land map
 - `src/cube.js`: the photo puzzle cube in About
-- `src/icons.js`: drawn emblems for competitions and flashcards
+- `src/icons.js`: drawn emblems for competitions
 - `src/fx.js`: intro, heading, counter, tilt and page change effects
 - `src/pages.js`: page layouts and forms
 - `src/style.css`: design tokens at the top, then components

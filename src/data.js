@@ -19,10 +19,13 @@ export const EVENT = {
   organisers: 'Entrepreneurship Cell, IIT Kharagpur and Rajendra Mishra School of Engineering Entrepreneurship'
 };
 
+// Startups, competitions, investors and speakers are the figures in the GES Brochure 2027. Confirm the student figure with the team.
 export const KEY_FACTS = [
-  { value: 25000, suffix: '+', label: 'Footfall' },
-  { value: 80, suffix: '+', label: 'Speakers' },
-  { value: 10, suffix: '+', label: 'Competitions' }
+  { value: 10000, suffix: '+', label: 'Students' },
+  { value: 300, suffix: '+', label: 'Startups' },
+  { value: 10, suffix: '+', label: 'Competitions' },
+  { value: 85, suffix: '+', label: 'Investors' },
+  { value: 80, suffix: '+', label: 'Speakers' }
 ];
 // 20 years of E-Cell. Add more milestones as the team confirms them.
 export const MILESTONES = [
@@ -45,31 +48,27 @@ export const PAST_SPEAKERS = [
   sp('Suresh Prabhu', 'Former Minister', 'Railways'),
   sp('Sean Sohn', 'CEO', 'Krafton'),
   sp('Rajni Hasija', 'Former Director', 'IRCTC'),
-  sp('Karthi Kumar Marshan', 'Former CMO', '')
+  sp('Karthi Kumar Marshan', 'Former CMO', ''),
+  // Informal Night performers, from the GES Brochure 2027
+  ...[['Ashish Solanki', 2026], ['Nishant Suri', 2025], ['Jaspreet Singh', 2023], ['Biswa Kalyan Rath', 2020]].map(([name, year]) => ({ name, role: 'Comedian', org: `Informal Night ${year}`, photo: `/img/arena/${name.toLowerCase().replace(/ /g, '-')}.webp`, full: true }))
 ];
 // 2027 speakers: add { name, role, org, photo } entries as they are confirmed.
 export const SPEAKERS_2027 = [];
 
-export const DAYS = ['2027-02-12', '2027-02-13', '2027-02-14'];
-export const SCHEDULE = [
-  { day: 1, items: [{ time: '[Time]', name: 'Panel discussion', venue: '[Venue]' }] },
-  { day: 2, items: [{ time: '[Time]', name: 'Keynote', venue: '[Venue]' }] },
-  { day: 3, items: [{ time: '[Time]', name: 'Workshop', venue: '[Venue]' }] }
-];
-
+// [title, one line, photo, extra line shown when the card is opened]
 export const EVENTS = [
-  ['Keynotes', 'Big ideas from leaders who have done it.', '/img/gallery/07.webp'],
-  ['Panel discussions', 'Experts debate where industries are heading.', '/img/gallery/01.webp'],
-  ['Fireside chats', 'Honest conversations about wins and failures.', '/img/gallery/11.webp'],
-  ['Workshops', 'Hands-on practice in product, marketing, tech and finance.', '/img/gallery/06.webp'],
-  ['Networking', 'Meet founders, investors and future co-founders.', '/img/gallery/14.webp'],
-  ['Informal night', 'Unwind with comedy and entertainment.', '/img/gallery/02.webp']
+  ['Keynotes', 'Big ideas from leaders who have done it.', '/img/gallery/07.webp', 'Past speakers include Sundar Pichai, Nitin Gadkari and Ritesh Aggarwal.'],
+  ['Panel discussions', 'Experts debate where industries are heading.', '/img/gallery/01.webp', 'Founders, investors and industry leaders share one stage.'],
+  ['Fireside chats', 'Honest conversations about wins and failures.', '/img/gallery/11.webp', 'Hear the decisions behind each company, in the words of the people who made them.'],
+  ['Workshops', 'Hands-on practice in product, marketing, tech and finance.', '/img/gallery/06.webp', 'Work through real problems and take the methods back to your own idea.'],
+  ['Networking', 'Meet founders, investors and future co-founders.', '/img/gallery/14.webp', 'Explore mentorship and find potential co-founders or advisors.'],
+  ['Informal night', 'Unwind with comedy and entertainment.', '/img/gallery/02.webp', 'Past nights have featured Biswa Kalyan Rath, Jaspreet Singh and Ashish Solanki.']
 ];
 
-// id is used in the Apply link. icon names are in src/icons.js. Set url to send Apply to an external page.
+// id is used in the Apply link. icon names are in src/icons.js; logo (optional) replaces the icon. Set url to send Apply to an external page.
 export const COMPETITIONS = [
-  { id: 'empresario', name: 'Empresario', line: 'Pitch your business model to investors.', prize: 'INR 8M+ in services', deadline: '[Deadline]', icon: 'empresario', url: '' },
-  { id: 'million-at-stake', name: 'Million At Stake', line: 'Raise funding for your startup.', prize: 'Direct investment', deadline: '[Deadline]', icon: 'million', url: '' },
+  { id: 'empresario', name: 'Empresario', line: 'Pitch your business model to investors.', prize: 'INR 8M+ in services', deadline: '[Deadline]', icon: 'empresario', logo: '/img/empresario.webp', url: '' },
+  { id: 'million-at-stake', name: 'Million At Stake', line: 'Raise funding for your startup.', prize: 'Direct investment', deadline: '[Deadline]', icon: 'million', logo: '/img/million-at-stake.webp', url: '' },
   { id: 'business-game', name: 'Business Game', line: 'Solve live business challenges as a team.', prize: 'INR 2 lakhs+', deadline: '[Deadline]', icon: 'knight', url: '' },
   { id: 'invest-o-spective', name: 'Invest-O-Spective', line: 'Think and decide like an investor.', prize: 'INR 1.5 lakhs+', deadline: '[Deadline]', icon: 'invest', url: '' },
   { id: 'ai-volution', name: 'AI-Volution', line: 'Build an AI-based application.', prize: 'INR 2 lakhs+', deadline: '[Deadline]', icon: 'ai', url: '' },
@@ -77,42 +76,56 @@ export const COMPETITIONS = [
   { id: 'rd-symposium', name: 'R&D Symposium', line: 'Turn research into real-world solutions.', prize: '[Prize]', deadline: '[Deadline]', icon: 'lab', url: '' }
 ];
 
-// [title, one line, photo]
+// [title, one line, photo, detail]
 export const STARTUPS = [
-  ['Investor–Startup Connect', 'Meet investors for funding and mentoring.', '/img/gallery/04.webp'],
-  ['Product Expo', 'Show your product to a large audience.', '/img/gallery/09.webp'],
-  ['Intern Carnival', 'Hire talented students.', '/img/gallery/14.webp'],
-  ['Co-Founders Meet', 'Find the right partner.', '/img/gallery/13.webp']
+  ['Investor–Startup Connect', 'Meet investors for funding and mentoring.', '/img/gallery/04.webp', 'Pitch to investors and leading VCs, and get guidance from industry experts.'],
+  ['Product Expo', 'Show your product to a large audience.', '/img/gallery/09.webp', 'Put it in front of students, entrepreneurs, industry leaders and professors.'],
+  ['Intern Carnival', 'Hire talented students.', '/img/gallery/14.webp', 'Recruit interns from IIT Kharagpur and from students attending GES.'],
+  ['Co-Founders Meet', 'Find the right partner.', '/img/gallery/13.webp', 'Meet like-minded people and explore building a venture together.']
 ];
 
-// A few past sponsors from the brochure: [name, role, logo]
-export const PAST_SPONSORS = [
-  ['SBI Life', 'Title Partner 2026', '/img/sponsors/sbi-life.webp'],
-  ['Tata Capital', 'Co-Title Partner 2025', '/img/sponsors/tata-capital.webp'],
-  ['The Times of India', 'Title Media Partner 2026', '/img/sponsors/times-of-india.webp'],
-  ['MG', 'Title Partner 2025', '/img/sponsors/mg.webp'],
-  ['Tally', 'Technology Partner', '/img/sponsors/tally.webp'],
-  ['Wadhwani Foundation', 'Knowledge Partner', '/img/sponsors/wadhwani.webp']
+// GES 2026 partners by title, as printed on the official GES 2026 partner strip. Logos are in /public/img/sponsors.
+// [name, file]; a 1 as a third value means only a blurry logo is available, so the name is set in type instead. Replace the file and take out the 1 when a sharp logo arrives.
+// Left out until their names and sharp logos arrive (unreadable on the strip): skincare, merchandise, gaming, hospitality and accommodation partners, and two media partners.
+// Their crops are kept in the logo folder: skincare-partner, merchandise-partner, gaming-partner, hospitality-partner, accommodation-partner, media-partner-badge, media-partner.
+export const PARTNERS_2026 = [
+  ['Title Partner', [['SBI Life', 'sbi-life']]],
+  ['Title Media Partner', [['The Times of India', 'times-of-india']]],
+  ['Trading Partner', [['blinkX by JM Financial', 'blinkx']]],
+  ['Strategic Partners', [['HDFC Mutual Fund', 'hdfc-mutual-fund'], ['Bank of India Mutual Fund', 'bank-of-india-mutual-fund']]],
+  ['Corporate Partners', [['Recla', 'recla'], ['Surya', 'surya'], ['QWR', 'qwr']]],
+  ['Associate Partners', [['Monad', 'monad'], ['Unicorn India Ventures', 'unicorn-india-ventures'], ['Intenext Solutions', 'intenext'], ['Berrylicious', 'berrylicious']]],
+  ['Technology Partner', [['Tally', 'tally']]],
+  ['Automobile Partner', [['e-went', 'e-went']]],
+  ['Knowledge Partner', [['Wadhwani Foundation', 'wadhwani']]],
+  ['Study Abroad Partner', [['IDP', 'idp']]],
+  ['Incubation Partner', [['Agri Business Incubation Foundation, IIT Kharagpur', 'agri-business-incubation']]],
+  ['Luxury Partner', [['Classic Cars Calcutta', 'classic-cars-calcutta']]],
+  ['CAP Title Partner', [['Pulseband', 'pulseband']]],
+  ['Entertainment Partner', [['White Heaven', 'white-heaven', 1]]],
+  ['Official Beverage Partner', [['Campa', 'campa', 1]]],
+  ['Premium Hydration Partner', [['Aghora Wellness', 'aghora-wellness']]],
+  ['Hydration Partner', [['Ecofit', 'ecofit', 1]]],
+  ['Exclusive Experience Partner', [['Klook', 'klook']]],
+  ['Ticketing Partner', [['MeraEvents', 'meraevents']]],
+  ['CAP Partners', [['Tribe Kombucha', 'tribe-kombucha'], ['Gift Kya De', 'gift-kya-de'], ['Nutribs', 'nutribs'], ['Bellavita', 'bellavita'], ['Blessed Bharat', 'blessed-bharat'], ['Hoi Polloi', 'hoi-polloi'], ['Blaw', 'blaw'], ['Hitbullseye', 'hitbullseye']]],
+  ['National Media Partners', [['CNBC', 'cnbc'], ['CNN-News18', 'cnn-news18'], ['News18 India', 'news18-india'], ['News Nation', 'news-nation'], ['Mid-day', 'mid-day'], ['DNA', 'dna', 1], ['The Free Press Journal', 'free-press-journal', 1], ['The Telegraph Online Edugraph', 'edugraph', 1], ['Youth Incorporated', 'youth-incorporated', 1], ['siliconindia', 'siliconindia', 1], ['DU Beat', 'du-beat'], ['NewsReach', 'newsreach'], ['StartupNews.fyi', 'startupnews'], ['KaroStartup', 'karostartup']]]
 ];
 
 // 2027 sponsor logos by category, shown once added: ['Title sponsor', [['Name', '/img/sponsors/name.webp']]]
 export const SPONSORS = [];
 
 export const FAQS = [
-  ['Who can attend?', 'Students, founders and professionals.'],
-  ['Is there a fee?', '[Fee details]'],
-  ['Is accommodation provided?', '[Accommodation details]'],
-  ['Will I get a certificate?', 'Yes. Participants receive a certificate of participation.']
-];
-
-// Flashcards: [icon, title, description]
-export const BENEFITS = [
-  ['bridge', 'Connect ideas with enterprise', 'Network with founders, CXOs and investors, and find mentors or advisors.'],
-  ['podium', 'Meet global leaders', 'Learn from people who lead companies, ministries and institutions.'],
-  ['rocket', 'Turn ideas into ventures', 'Pitch to investors and receive funding and mentoring from industry experts.'],
-  ['hands', 'Build lasting collaborations', 'Meet like-minded people and future co-founders from across the country.'],
-  ['trophy', 'Compete at a national level', 'Take on competitions in strategy, finance, operations and AI.'],
-  ['bulb', 'Learn through practice', 'Gain hands-on experience in workshops and through startup internships.']
+  ['What is GES?', 'The Global Entrepreneurship Summit is the annual flagship summit of the Entrepreneurship Cell, IIT Kharagpur. It has run since 2007 and brings students, founders, investors and industry leaders together for talks, competitions, pitching and networking.'],
+  ['When and where is GES 2027?', 'GES 2027 runs from 12 to 14 February 2027 on the IIT Kharagpur campus in West Bengal.'],
+  ['Who can attend?', 'Students, professors, startup founders and professionals. You do not need to be from IIT Kharagpur, and you do not need a startup.'],
+  ['How do I register?', 'Fill in the form on the <a href="#/register">Register page</a>. You will get a registration ID on screen. Save it and bring it with you.'],
+  ['Which competitions can I enter?', 'Empresario, Million At Stake, Business Game, Invest-O-Spective, AI-Volution, Supply-Macy and the R&amp;D Symposium. Each one has its own application on the <a href="#/competitions">Competitions page</a>.'],
+  ['What does my startup get out of GES?', 'You can pitch to investors, show your product at the Product Expo, hire interns and meet potential co-founders. Start with the <a href="#/apply/startup">startup application</a>.'],
+  ['Will I get a certificate?', 'Yes. Participants receive a certificate of participation.'],
+  ['How do I reach the campus?', 'Kharagpur Junction (KGP) is the nearest railway station, with regular trains from Kolkata. The nearest major airport is Netaji Subhas Chandra Bose International Airport, Kolkata.'],
+  ['Is there a fee, and is accommodation provided?', 'Fee and accommodation details will be announced on this website before the summit.'],
+  ['How can my organisation sponsor GES?', 'Send the <a href="#/apply/sponsor">sponsorship form</a>, or call the team listed on the <a href="#/sponsors">Sponsors page</a>.']
 ];
 
 export const AUDIENCE = ['Entrepreneurs and founders', 'Innovators and makers', 'Academics and mentors', 'Investors and funders', 'Policy makers', 'Students and young founders'];
@@ -127,16 +140,22 @@ export const GALLERY = [
 ];
 
 export const CONTACT = {
-  emails: ['ghuge.chaitanya@ecell-iitkgp.co.in', 'thosare.ritesh@ecell-iitkgp.co.in'],
-  phones: ['+91 90754 57648', '+91 76888 42669'],
+  people: [
+    { name: 'Yash Gupta', email: 'gupta.yash@ecell-iitkgp.co.in', phone: '+91 76888 42669' },
+    { name: 'Sanya Aggarwal', email: 'aggarwal.sanya@ecell-iitkgp.co.in', phone: '+91 83077 88940' }
+  ],
+  // shown at the end of the Sponsors page
+  sponsorship: [
+    { name: 'Ritesh Thosare', phone: '+91 90754 57648' },
+    { name: 'Samyak Lahoti', phone: '+91 94207 72966' },
+    { name: 'Udaysingh Parihar', phone: '+91 91582 38476' }
+  ],
   address: ['Entrepreneurship Cell,', 'IIT Kharagpur,', 'West Bengal 721302, India']
 };
 export const SOCIALS = [
   ['Instagram', 'https://www.instagram.com/iitkgp_ecell/'], ['LinkedIn', 'https://www.linkedin.com/company/ecellkgp/'],
   ['Facebook', 'https://www.facebook.com/ecell.iitkgp/'], ['X', 'https://x.com/ecelliitkgp'], ['Website', 'https://www.ecell-iitkgp.co.in/']
 ];
-
-export const COUNTRIES = ['India', 'Australia', 'Bangladesh', 'Bhutan', 'Canada', 'China', 'France', 'Germany', 'Indonesia', 'Italy', 'Japan', 'Kenya', 'Malaysia', 'Nepal', 'Netherlands', 'New Zealand', 'Nigeria', 'Pakistan', 'Qatar', 'Saudi Arabia', 'Singapore', 'South Africa', 'South Korea', 'Spain', 'Sri Lanka', 'Sweden', 'Switzerland', 'Thailand', 'United Arab Emirates', 'United Kingdom', 'United States', 'Other'];
 
 export const POLICIES = {
   terms: ['Terms and Conditions', ['[Terms and conditions text to be supplied by the organisers.]', 'By registering you agree to follow the event rules and the code of conduct.']],

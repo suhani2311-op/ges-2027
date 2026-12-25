@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 /* A 3 x 3 puzzle cube with a summit photograph on each face. It shuffles itself, solves, and shows the next side.
-   Drag to turn it; select it to shuffle again. */
+   Move the pointer (or a finger) across it and the layer underneath turns that way. Move off and it solves itself again. */
 export function mountCube(box, photos) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let renderer; try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch { box.style.backgroundImage = `url('${photos[0]}')`; box.classList.add('flat'); return () => {}; }
@@ -20,29 +20,53 @@ export function mountCube(box, photos) {
   }
   const AX = ['x', 'y', 'z'], ease = (t) => t * t * (3 - 2 * t);
   const VIEWS = [[0.42, -0.62], [0.42, -2.19], [0.42, 2.52], [0.42, 0.95]];
-  let queue = [], move = null, hold = 1.6, view = 0, yaw = VIEWS[0][1], pitch = VIEWS[0][0], dy = 0, dp = 0, seen = false, raf = 0, last = 0, T = 0, drag = null, moved = 0;
+  const QUARTER = Math.PI / 2, STEP = 24;                    // STEP: pixels of pointer travel that turn a layer
+  let queue = [], done = [], move = null, hold = 1.6, view = 0, yaw = VIEWS[0][1], pitch = VIEWS[0][0], seen = false, raf = 0, last = 0, T = 0, from = null, at = [0, 0], over = false, away = 0, tapped = null;
   const reset = () => cubies.forEach((c) => { rig.attach(c); c.position.set(...c.userData.home); c.quaternion.identity(); });
-  const shuffle = () => { const s = []; let p = -1; for (let i = 0; i < 6; i++) { let a; do a = (Math.random() * 3) | 0; while (a === p); p = a; s.push([a, ((Math.random() * 3) | 0) - 1, Math.random() < 0.5 ? 1 : -1]); } queue = [...s, ...s.slice().reverse().map(([a, l, d]) => [a, l, -d])]; };
+  const shuffle = () => { let p = -1; for (let i = 0; i < 6; i++) { let a; do a = (Math.random() * 3) | 0; while (a === p); p = a; queue.push([a, ((Math.random() * 3) | 0) - 1, Math.random() < 0.5 ? 1 : -1]); } };
+  function turn(dt) {
+    if (!move && !queue.length && !over && done.length) queue = done.slice().reverse().map(([a, l, d]) => [a, l, -d]);   // retrace every turn, so the photos come back
+    if (!move && queue.length) { const m = queue.shift(), [a, l] = m; pivot.rotation.set(0, 0, 0); pivot.updateMatrixWorld(); cubies.filter((c) => Math.round(c.position[AX[a]]) === l).forEach((c) => pivot.attach(c)); move = { m, t: 0 }; }
+    if (!move) { if (!over && (hold -= dt) < 0) { view = (view + 1) % VIEWS.length; hold = 3; shuffle(); } return; }
+    const [a, l, d] = move.m; move.t = Math.min(1, move.t + dt / (over ? 0.24 : Math.min(0.42, 3 / (queue.length + 1)))); pivot.rotation[AX[a]] = ease(move.t) * d * QUARTER;
+    if (move.t < 1) return;
+    pivot.updateMatrixWorld(); [...pivot.children].forEach((c) => { rig.attach(c); c.position.round(); }); move = null;
+    const b = done[done.length - 1]; if (b && b[0] === a && b[1] === l && b[2] === -d) done.pop(); else done.push([a, l, d]);
+    box.dataset.turns = done.length; if (!done.length && !queue.length) { reset(); hold = 3; }
+  }
   function step(dt) {
-    T += dt;
-    if (!reduce) {
-      if (!move && queue.length) { const [a, l, d] = queue.shift(); pivot.rotation.set(0, 0, 0); pivot.updateMatrixWorld(); cubies.filter((c) => Math.round(c.position[AX[a]]) === l).forEach((c) => pivot.attach(c)); move = { a, d, t: 0 }; }
-      if (move) {
-        move.t = Math.min(1, move.t + dt / 0.42); pivot.rotation[AX[move.a]] = ease(move.t) * move.d * Math.PI / 2;
-        if (move.t === 1) { pivot.updateMatrixWorld(); [...pivot.children].forEach((c) => { rig.attach(c); c.position.round(); }); move = null; if (!queue.length) { reset(); hold = 3; } }
-      } else if (!queue.length && drag === null && (hold -= dt) < 0) { view = (view + 1) % VIEWS.length; dy = dp = 0; shuffle(); }
-    }
-    const [vp, vy] = VIEWS[view]; let gap = vy + dy - yaw; if (drag === null && !dy) gap = Math.atan2(Math.sin(gap), Math.cos(gap));
-    const k = reduce ? 1 : 1 - Math.exp(-dt * 2.6); yaw += gap * (drag !== null ? 0.35 : k); pitch += (vp + dp - pitch) * (drag !== null ? 0.35 : k);
+    T += dt; if (over && away && !move && performance.now() - away > 200) { if (hit(...at)) away = 0; else leave(); }
+    if (!reduce) turn(dt);
+    const [vp, vy] = VIEWS[view], gap = vy - yaw, k = reduce ? 1 : 1 - Math.exp(-dt * 2.6); yaw += Math.atan2(Math.sin(gap), Math.cos(gap)) * k; pitch += (vp - pitch) * k;
     rig.rotation.set(pitch, yaw + (reduce ? 0 : Math.sin(T * 0.6) * 0.09), 0); rig.position.y = reduce ? 0 : Math.sin(T * 0.9) * 0.08;
     renderer.render(scene, camera);
   }
+  const ray = new THREE.Raycaster(), hit = (x, y) => { const r = box.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2(((x - r.left) / r.width) * 2 - 1, 1 - ((y - r.top) / r.height) * 2), camera); return ray.intersectObjects(cubies)[0]; };
+  // Which layer turns, and which way, when the pointer travels (dx, dy) across the face at this point?
+  function swipe(h, dx, dy) {
+    const axis = (v) => { const a = v.toArray(), i = [0, 1, 2].reduce((m, j) => (Math.abs(a[j]) > Math.abs(a[m]) ? j : m), 0); return [i, Math.sign(a[i])]; };
+    const [n, ns] = axis(h.face.normal.clone().applyQuaternion(h.object.quaternion)), p = h.point.clone().project(camera); let best = null;
+    [0, 1, 2].forEach((t) => {
+      if (t === n) return; const e = new THREE.Vector3().setComponent(t, 0.5).applyQuaternion(rig.quaternion).add(h.point).project(camera), ex = (e.x - p.x) * box.clientWidth, ey = -(e.y - p.y) * box.clientHeight, dot = (ex * dx + ey * dy) / Math.hypot(ex, ey);
+      if (!best || Math.abs(dot) > Math.abs(best.dot)) best = { t, dot };
+    });
+    const [a, s] = axis(new THREE.Vector3().setComponent(n, ns).cross(new THREE.Vector3().setComponent(best.t, Math.sign(best.dot))));
+    return [a, Math.round(h.object.position.getComponent(a)), s];
+  }
+  const mv = (e) => {
+    if (reduce) return; at = [e.clientX, e.clientY]; const h = hit(...at);
+    if (!h) { from = null; if (over && !away) away = performance.now(); return; }
+    away = 0; if (!over) { over = true; queue = []; } if (!from) { from = [e.clientX, e.clientY]; return; }
+    const dx = e.clientX - from[0], dy = e.clientY - from[1]; if (Math.hypot(dx, dy) < STEP) return;
+    if (move) { from = [e.clientX - dx * 0.6, e.clientY - dy * 0.6]; return; }
+    queue = [swipe(h, dx, dy)]; from = [e.clientX, e.clientY]; tapped = null; wake();
+  };
+  const leave = () => { over = false; away = 0; from = null; }, down = (e) => { tapped = e.pointerType === 'mouse' ? null : performance.now(); mv(e); };
+  const up = (e) => { if (e.pointerType === 'mouse') return; leave(); if (tapped && e.type === 'pointerup' && performance.now() - tapped < 400 && !move && !done.length && !reduce) shuffle(); tapped = null; };
   const loop = (now) => { raf = 0; if (!seen || document.hidden) return; const dt = Math.min(Math.max((now - last) / 1000, 0.001), 0.04); last = now; step(dt); if (!reduce) raf = requestAnimationFrame(loop); };
   const wake = () => { if (!raf) raf = requestAnimationFrame(loop); };
   const size = () => { renderer.setSize(box.clientWidth, box.clientHeight, false); camera.aspect = box.clientWidth / box.clientHeight; camera.updateProjectionMatrix(); wake(); };
-  const down = (e) => { drag = [e.clientX, e.clientY]; moved = 0; }, mv = (e) => { if (!drag) return; const x = e.clientX - drag[0], y = e.clientY - drag[1]; drag = [e.clientX, e.clientY]; moved += Math.abs(x) + Math.abs(y); dy += x * 0.01; dp = Math.max(-1.3, Math.min(0.6, dp + y * 0.007)); wake(); };
-  const up = () => { if (!drag) return; drag = null; hold = Math.max(hold, 3); if (moved < 6 && !queue.length && !move && !reduce) shuffle(); };
-  box.addEventListener('pointerdown', down); addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up); document.addEventListener('visibilitychange', wake);
-  const ro = new ResizeObserver(size); ro.observe(box); const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) wake(); }); io.observe(box);
-  return () => { seen = false; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); document.removeEventListener('visibilitychange', wake); cubies.forEach((c) => c.geometry.dispose()); mats.forEach((m) => { m.map.dispose(); m.dispose(); }); renderer.dispose(); renderer.forceContextLoss(); };
+  box.addEventListener('pointerdown', down); box.addEventListener('pointermove', mv); box.addEventListener('pointerleave', leave); box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up); document.addEventListener('visibilitychange', wake);
+  const ro = new ResizeObserver(size); ro.observe(box); const io = new IntersectionObserver((es) => { const e = es[es.length - 1]; seen = e.isIntersecting; if (seen) wake(); }); io.observe(box);
+  return () => { seen = false; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); document.removeEventListener('visibilitychange', wake); cubies.forEach((c) => c.geometry.dispose()); mats.forEach((m) => { m.map.dispose(); m.dispose(); }); renderer.dispose(); renderer.forceContextLoss(); };
 }
